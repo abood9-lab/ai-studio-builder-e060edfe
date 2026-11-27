@@ -57,7 +57,7 @@ export function SkillsModal({ isOpen, userId, onClose }: { isOpen: boolean; user
       instructions: skill.instructions.trim().slice(0, 4000),
     });
     setSaving(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setDraft({ name: "", description: "", instructions: "" });
     toast.success("Skill added");
     void load();
@@ -74,7 +74,7 @@ export function SkillsModal({ isOpen, userId, onClose }: { isOpen: boolean; user
 
   const remove = async (skill: Skill) => {
     const { error } = await supabase.from("user_skills").delete().eq("id", skill.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setSkills((list) => list.filter((s) => s.id !== skill.id));
   };
 

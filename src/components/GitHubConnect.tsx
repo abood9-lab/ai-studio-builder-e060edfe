@@ -50,7 +50,7 @@ export function GitHubConnect({ ensureProject, projectName }: { ensureProject: (
     setBusy(true);
     const result = await connect({ data: { token } }).catch(() => ({ ok: false as const, error: "Could not connect GitHub" }));
     setBusy(false);
-    if (!result.ok) return toast.error(result.error);
+    if (!result.ok) { toast.error(result.error); return; }
     setToken("");
     toast.success(`Connected as ${result.login}`);
     void load();

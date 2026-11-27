@@ -132,7 +132,7 @@ async function verifyCaller(request: Request) {
 }
 
 /** Enabled skills of the signed-in user, read with their own session so RLS limits it to their rows. */
-async function loadSkillsPrompt(caller: { client: ReturnType<typeof createClient>; token: string }) {
+async function loadSkillsPrompt(caller: { token: string }) {
   const url = process.env["SUPABASE_URL"]!;
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
   const userClient = createClient(url, key, {

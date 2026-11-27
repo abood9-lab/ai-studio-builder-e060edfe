@@ -91,7 +91,7 @@ export function ProfileModal({ isOpen, profile, onClose, onSaved, onSignOut }: P
 
   const pickImage = async (file: File | undefined, key: "photo_url" | "cover_url") => {
     if (!file) return;
-    if (!file.type.startsWith("image/")) return toast.error("Choose an image file");
+    if (!file.type.startsWith("image/")) { toast.error("Choose an image file"); return; }
     try {
       const url = key === "photo_url" ? await resizeImage(file, 320, 320) : await resizeImage(file, 1400, 480);
       setForm((f) => ({ ...f, [key]: url }));
@@ -128,7 +128,7 @@ export function ProfileModal({ isOpen, profile, onClose, onSaved, onSignOut }: P
       })
       .eq("id", profile.id);
     setSaving(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Profile updated");
     onSaved();
     setTab("overview");
