@@ -6,18 +6,17 @@ import {
   Code2,
   Cpu,
   Eye,
-  Hammer,
   KeyRound,
   ListChecks,
   Sparkles,
   TerminalSquare,
-  Paintbrush,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import type { ExecutionMode, ProviderId } from "@/lib/types";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ModelSelector } from "@/components/ModelSelector";
 import { AuthModal } from "@/components/AuthModal";
+import { ModeSelector } from "@/components/ModeSelector";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -244,34 +243,7 @@ function Index() {
               className="min-h-24 w-full resize-none bg-transparent px-3 py-2 text-base leading-relaxed text-foreground placeholder:text-muted-foreground/80 focus:outline-none"
             />
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 px-1 pt-2.5">
-              <div
-                role="radiogroup"
-                aria-label="Mode"
-                className="flex items-center rounded-full bg-muted p-0.5"
-              >
-                {(
-                  [
-                    ["build", "Build", Hammer],
-                    ["plan", "Plan", ListChecks],
-                    ["design", "Design", Paintbrush],
-                  ] as const
-                ).map(([id, label, Icon]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="radio"
-                    aria-checked={mode === id}
-                    onClick={() => setMode(id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-all ${
-                      mode === id
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <Icon className={`size-3.5 ${mode === id ? "text-primary" : ""}`} /> {label}
-                  </button>
-                ))}
-              </div>
+              <ModeSelector mode={mode} onSelect={setMode} />
               <div className="flex items-center gap-2">
                 <ModelSelector
                   provider={provider}

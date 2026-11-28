@@ -1,4 +1,5 @@
 # Whiterchat upgrade
+- [ ] Replace inline Build/Plan/Design controls with a current-mode dropdown and verify selection.
 - [x] Import project from GitHub and create database tables on the connected Supabase.
 - [x] Connect Daytona, generate the project-key encryption secret, delete old stopped sandboxes.
 - [x] Daytona terminal wired into the workbench (verified against a real sandbox).

@@ -4,10 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowUp,
   BookOpen,
-  Paintbrush,
   Download,
-  Hammer,
-  ListChecks,
   Loader2,
   Menu,
   Moon,
@@ -47,6 +44,7 @@ import type {
 } from "@/lib/types";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ModelSelector } from "@/components/ModelSelector";
+import { ModeSelector } from "@/components/ModeSelector";
 import { ProfileModal } from "@/components/ProfileModal";
 import { SkillsModal } from "@/components/SkillsModal";
 import { VoiceInput } from "@/components/VoiceInput";
@@ -1088,36 +1086,7 @@ export function ChatWorkspace({
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1">
                     <div className="flex items-center gap-1.5">
-                      <div
-                        role="radiogroup"
-                        aria-label="Mode"
-                        className="flex items-center rounded-lg bg-muted p-0.5"
-                      >
-                        {(
-                          [
-                            ["build", "Build", Hammer],
-                            ["plan", "Plan", ListChecks],
-                            ["design", "Design", Paintbrush],
-                          ] as const
-                        ).map(([id, label, Icon]) => (
-                          <button
-                            key={id}
-                            type="button"
-                            role="radio"
-                            aria-checked={mode === id}
-                            disabled={busy}
-                            onClick={() => setMode(id)}
-                            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                              mode === id
-                                ? "bg-background text-foreground shadow-sm"
-                                : "text-muted-foreground hover:text-foreground"
-                            }`}
-                          >
-                            <Icon className={`size-3.5 ${mode === id ? "text-primary" : ""}`} />{" "}
-                            {label}
-                          </button>
-                        ))}
-                      </div>
+                      <ModeSelector mode={mode} onSelect={setMode} disabled={busy} />
                       <VoiceInput
                         disabled={busy || planning !== null}
                         onText={(spoken) =>
