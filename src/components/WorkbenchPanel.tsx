@@ -70,6 +70,8 @@ interface WorkbenchPanelProps {
   onClose: () => void;
   onFixErrors?: (report: string) => void;
   onDesignEdit?: (instruction: string) => void;
+  designMode: boolean;
+  onDesignModeChange: (active: boolean) => void;
 }
 
 const TABS: Array<{ id: WorkbenchTab; label: string; icon: typeof Eye }> = [
@@ -396,6 +398,7 @@ export function WorkbenchPanel(props: WorkbenchPanelProps) {
         </div>
       ) : tab === "preview" ? (
         <PreviewFrame files={files} building={streaming} cloud={props.previewCloud}
+          designMode={props.designMode} onDesignModeChange={props.onDesignModeChange}
           {...(props.onFixErrors ? { onFixErrors: props.onFixErrors } : {})}
           {...(props.onDesignEdit ? { onDesignEdit: props.onDesignEdit } : {})}
         />

@@ -13,8 +13,9 @@ import {
   Sparkles,
   Loader2,
   Paintbrush,
-  X,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DesignTools } from "@/components/workbench/DesignTools";
 import { DESIGN_SCRIPT, describeDesignChange, type DesignChange, type DesignPick } from "@/lib/design-mode";
 import { buildPreviewHtml, listPreviewPages } from "@/lib/artifact-parser";
 import { answerCloudCall, type CloudConnection } from "@/lib/cloud-bridge";
@@ -45,6 +46,8 @@ export function PreviewFrame({
   cloud,
   onFixErrors,
   onDesignEdit,
+  designMode,
+  onDesignModeChange,
 }: {
   files: Record<string, WorkspaceFile>;
   building: boolean;
@@ -53,6 +56,8 @@ export function PreviewFrame({
   onFixErrors?: (report: string) => void;
   /** Sends a visual edit made in design mode to the AI to save into the code. */
   onDesignEdit?: (instruction: string) => void;
+  designMode: boolean;
+  onDesignModeChange: (active: boolean) => void;
 }) {
   const cloudRef = useRef(cloud);
   cloudRef.current = cloud;
@@ -65,7 +70,8 @@ export function PreviewFrame({
   const [fullscreen, setFullscreen] = useState(false);
   const [area, setArea] = useState({ width: 0, height: 0 });
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [designOn, setDesignOn] = useState(false);
+  const designOn = designMode;
+  const [editHistory, setEditHistory] = useState<DesignChange[]>([]);
   const [pick, setPick] = useState<DesignPick | null>(null);
   const [change, setChange] = useState<DesignChange>({});
   const postToFrame = (message: Record<string, unknown>) =>
@@ -94,6 +100,24 @@ export function PreviewFrame({
   }, [liveHtml]);
 
   useEffect(() => {
+    postToFrame({ designMode });
+    if (!designMode) { setPick(null); setChange({}); setEditHistory([]); }
+  }, [designMode]);
+  useEffect(() => { setPick(null); setChange({}); setEditHistory([]); }, [html, reloadKey]);
+  const updateDesign = (next: DesignChange) => {
+    if (!pick) return;
+    setEditHistory((history) => [...history.slice(-49), change]);
+    setChange(next);
+    postToFrame({ designApply: { selector: pick.selector, change: next } });
+  };
+  const restoreDesign = (next: DesignChange) => {
+    if (!pick) return;
+    postToFrame({ designReset: pick.selector });
+    postToFrame({ designApply: { selector: pick.selector, change: next } });
+    setChange(next);
+  };
+
+  useEffect(() => {
     setLogs([]);
   }, [html, reloadKey]);
 
@@ -111,7 +135,8 @@ export function PreviewFrame({
       if ("designPick" in data && data.designPick && typeof data.designPick === "object") {
         const next = data.designPick as DesignPick;
         setPick(next);
-        setChange({ text: next.text, color: next.color, background: next.background, fontSize: next.fontSize, fontWeight: next.fontWeight, radius: next.radius, padding: next.padding });
+        setChange({});
+        setEditHistory([]);
         return;
       }
       if ("cloud" in data) {
@@ -279,21 +304,21 @@ export function PreviewFrame({
             </button>
           ))}
         </div>
-        <button
-          type="button"
+        <Button
+          variant="ghost" size="icon"
           className={toolButton(designOn)}
           title="Design mode: click any element to edit it"
           aria-label="Design mode"
           aria-pressed={designOn}
           onClick={() => {
             const next = !designOn;
-            setDesignOn(next);
+            onDesignModeChange(next);
             if (!next) setPick(null);
             postToFrame({ designMode: next });
           }}
         >
           <Paintbrush className={`size-3.5 ${designOn ? "text-primary" : ""}`} />
-        </button>
+        </Button>
         <button
           type="button"
           className={`${toolButton(consoleOpen)} relative`}
@@ -333,6 +358,7 @@ export function PreviewFrame({
         {building && <div className="build-sweep absolute inset-y-0 w-1/3 bg-primary" />}
       </div>
 
+      <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
       <div
         ref={stageRef}
         className="preview-stage relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3 sm:p-5"
@@ -389,59 +415,20 @@ export function PreviewFrame({
             <Loader2 className="size-3.5 animate-spin text-primary" /> Updating preview
           </div>
         )}
-        {designOn && hasFiles && !pick && (
-          <div className="pointer-events-none absolute left-1/2 top-5 z-10 -translate-x-1/2 rounded-full border border-primary/30 bg-background/90 px-3 py-1.5 text-xs font-medium text-foreground shadow-elevated backdrop-blur">
-            <Paintbrush className="me-1.5 inline size-3.5 text-primary" />
-            Design mode — click any element to edit it
-          </div>
-        )}
-        {designOn && pick && (
-          <div className="absolute right-4 top-4 z-20 w-72 rounded-2xl border border-border bg-card/95 p-4 text-card-foreground shadow-elevated backdrop-blur">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
-                <Paintbrush className="size-3.5 text-primary" /> Edit &lt;{pick.tag}&gt;
-              </span>
-              <button type="button" aria-label="Close design panel" onClick={() => setPick(null)} className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground">
-                <X className="size-3.5" />
-              </button>
-            </div>
-            <div className="mt-3 space-y-2.5 text-[11px]">
-              {pick.text !== "" && (
-                <label className="block">
-                  <span className="mb-1 block text-muted-foreground">Text</span>
-                  <textarea dir="auto" rows={2} value={change.text ?? ""} onChange={(e) => { const next = { ...change, text: e.target.value }; setChange(next); postToFrame({ designApply: { selector: pick.selector, change: next } }); }} className="w-full resize-none rounded-lg border border-input bg-background px-2 py-1.5 text-xs outline-hidden focus:border-primary" />
-                </label>
-              )}
-              <div className="grid grid-cols-2 gap-2">
-                {([["color", "Text color"], ["background", "Background"]] as const).map(([key, label]) => (
-                  <label key={key} className="block">
-                    <span className="mb-1 block text-muted-foreground">{label}</span>
-                    <input type="color" value={change[key] || "#ffffff"} onChange={(e) => { const next = { ...change, [key]: e.target.value }; setChange(next); postToFrame({ designApply: { selector: pick.selector, change: next } }); }} className="h-8 w-full cursor-pointer rounded-lg border border-input bg-background" />
-                  </label>
-                ))}
-                {([["fontSize", "Font size"], ["fontWeight", "Weight"], ["radius", "Corners"], ["padding", "Padding"]] as const).map(([key, label]) => (
-                  <label key={key} className="block">
-                    <span className="mb-1 block text-muted-foreground">{label}</span>
-                    <input value={change[key] ?? ""} onChange={(e) => { const next = { ...change, [key]: e.target.value }; setChange(next); postToFrame({ designApply: { selector: pick.selector, change: next } }); }} className="h-8 w-full rounded-lg border border-input bg-background px-2 font-mono text-xs outline-hidden focus:border-primary" />
-                  </label>
-                ))}
-              </div>
-            </div>
-            <button
-              type="button"
-              disabled={building || !onDesignEdit || !describeDesignChange(pick, change)}
-              onClick={() => { const instruction = describeDesignChange(pick, change); if (instruction && onDesignEdit) { onDesignEdit(instruction); setPick(null); } }}
-              className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50"
-            >
-              <Sparkles className="size-3.5" /> Save change to code
-            </button>
-          </div>
-        )}
         {frameSize && hasFiles && (
           <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-border bg-background/90 px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground backdrop-blur">
             {frameSize.width} × {frameSize.height} · {Math.round(scale * 100)}%
           </span>
         )}
+      </div>
+
+      {designOn && <DesignTools pick={pick} change={change} busy={building} canUndo={editHistory.length > 0} canSave={!!onDesignEdit}
+        onChange={updateDesign}
+        onUndo={() => { const previous = editHistory.at(-1); if (!previous) return; restoreDesign(previous); setEditHistory((history) => history.slice(0, -1)); }}
+        onReset={() => { restoreDesign({}); setEditHistory([]); }}
+        onClose={() => onDesignModeChange(false)}
+        onSave={() => { if (!pick || !onDesignEdit) return; const instruction = describeDesignChange(pick, change); if (instruction) onDesignEdit(instruction); }}
+      />}
       </div>
 
       {consoleOpen && (

@@ -133,7 +133,7 @@ export function ChatWorkspace({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [skillsOpen, setSkillsOpen] = useState(false);
-  const [workbenchOpen, setWorkbenchOpen] = useState(false);
+  const [workbenchOpen, setWorkbenchOpen] = useState(initialMode === "design");
   const [tab, setTab] = useState<WorkbenchTab>("preview");
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   useEffect(() => {
@@ -1086,7 +1086,10 @@ export function ChatWorkspace({
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1">
                     <div className="flex items-center gap-1.5">
-                      <ModeSelector mode={mode} onSelect={setMode} disabled={busy} />
+                      <ModeSelector mode={mode} onSelect={(next) => {
+                        setMode(next);
+                        if (next === "design") { setWorkbenchOpen(true); setTab("preview"); }
+                      }} disabled={busy} />
                       <VoiceInput
                         disabled={busy || planning !== null}
                         onText={(spoken) =>
@@ -1147,6 +1150,8 @@ export function ChatWorkspace({
           {workbenchOpen && (
             <div className="fixed inset-x-0 bottom-0 top-14 z-30 bg-background lg:static lg:z-auto lg:w-[56%] lg:shrink-0">
               <WorkbenchPanel
+                designMode={mode === "design"}
+                onDesignModeChange={(active) => setMode(active ? "design" : "build")}
                 onDesignEdit={(instruction) => void sendMessage(instruction, "design")}
                 onFixErrors={(report) =>
                   void sendMessage(

@@ -33,3 +33,7 @@
 - [ ] GitHub in Connect: push project files to a repository
 - [ ] Professional profile redesign
 - [ ] Design mode: visual edits in preview + a Design chat mode
+
+# Design workspace
+- [ ] Focus Design AI on visual changes and connect mode selection to design tools.
+- [ ] Verify element editing, reset, and saving through the signed-in workspace.

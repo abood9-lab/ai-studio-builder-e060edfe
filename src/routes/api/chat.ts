@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { streamChatCompletion, GatewayError } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
+import { designSystemPrompt } from "@/lib/design-policy";
 
 const ChatRequestSchema = z.object({
   messages: z
@@ -96,9 +97,9 @@ function buildSystemPrompt(
     "If the conversation contains an approved plan, implement it faithfully. Write one or two short sentences before the artifact and a short summary after it; never paste file contents outside the artifact.",
     'When private API credentials are required, emit <secretRequest>{"secrets":[{"name":"SERVICE_API_KEY","reason":"Explain what service needs this key in the user\'s language"}]}</secretRequest>. Ask ONLY for names not already configured. Never ask the user to paste values in chat. Never embed keys, .env files, or private credentials in generated code. Secrets are available ONLY as server-side environment variables in Daytona commands, NEVER in the browser preview. For a private API, explain that a server-side integration is required; do not pretend a browser-only app can securely use the key.',
     "Write files one at a time with complete boltAction closing tags so users see code as you write. Preserve the supplied current files when editing.",
-    cloudPrompt(cloud),
+    mode === "design" ? "" : cloudPrompt(cloud),
     mode === "design"
-      ? "DESIGN MODE: the user wants visual and styling changes only. Change layout, colours, typography, spacing, imagery and motion; do not change behaviour, data or logic. Keep every feature working, make the result look polished and professional, and edit only the files the visual change needs."
+      ? designSystemPrompt()
       : "",
   ].join("\n");
 }

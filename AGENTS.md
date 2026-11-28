@@ -33,3 +33,4 @@ use the editor.
 - The sign-in page demo video is a static asset in public/videos, recorded from an in-app animated scene; re-record it instead of using AI-generated footage so it matches the real UI.
 - Chat-to-terminal commands go through src/lib/terminal-queue.ts (module queue + window event) because the Daytona terminal is unmounted until its tab opens.
 - Use the shared ModeSelector for execution-mode controls on the home page and workspace so menu behavior stays consistent.
+- Drive preview design tools from the workspace execution mode and keep design-only AI constraints in a browser-safe policy module so controls and request rules stay consistent and testable.
